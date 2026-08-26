@@ -1,0 +1,58 @@
+/* =============================================================
+   Portfolio — Design Tokens
+   Source: Portfolio Design System skill + Figma `Portfolio Design File`
+   Do not add ad-hoc hex/px values elsewhere. Reference these.
+   ============================================================= */
+
+:root {
+  /* ---- Palette (Colors collection, single mode) ---- */
+  --white:    #ffffff;
+  --yellow:   #fefacd;  /* warm surface fill: buttons, detail cards, footer chips */
+  --coffee:   #c9a89a;  /* border on warm/rounded surfaces */
+  --lavender: #ac92c1;  /* ACCENT — hard shadow, nav border, active pill, footer field */
+  --slate:    #655a7c;  /* body copy, border on white/square cards */
+  --brown:    #3b2f1e;  /* Ovo label + caption text */
+
+  /* Imported library token — "signature" brand surfaces (nav bar, brand mark) */
+  --cream:    #fdf1e2;
+
+  /* NOTE: bound as var(--violet) in the Figma file but NOT yet written into the
+     design-system reference set. Documented here so it stops being a literal. */
+  --violet:   #5f4a8b;  /* display headings + landing wordmark */
+
+  /* ---- Typography ---- */
+  --font-display: 'Molle', cursive;      /* italic-only by design */
+  --font-body:    'Baskervville', serif; /* not yet in the reference set — see notes */
+  --font-ui:      'Ovo', serif;          /* primary: nav links, buttons, card captions */
+
+  --fs-display:   113.442px;  /* "This is Devika" / "Who Am I?" / "Projects" */
+  --fs-display-sm: 100px;     /* "Let's Connect" */
+  --fs-heading:   50px;       /* project titles, "Design Build Create" */
+  --fs-body:      30.104px;   /* intro + project copy */
+  --fs-ui:        16px;       /* nav links, buttons, captions */
+  --fs-meta:      16.235px;   /* copyright line */
+
+  --tracking-ui:  1.28px;
+  --lh-ui:        24px;
+
+  /* ---- Signature hard shadow (blur 0, stays 4px even when scaled) ---- */
+  --shadow-hard:  4px 4px 0 var(--lavender);
+
+  /* ---- Radius ---- */
+  --radius-card:  8px;    /* button, detail card */
+  --radius-nav:   12px;   /* nav bar + nav pill */
+  --radius-chip:  18.507px;
+  --radius-photo: 8px;
+  --radius-sharp: 0px;    /* gallery cards are deliberately square */
+
+  /* ---- Borders ---- */
+  --bw-button: 1.5px;
+  --bw-nav:    1.6px;
+  --bw-photo:  2px;
+  --bw-chip:   2.468px;
+
+  /* ---- Layout ---- */
+  --frame:   1512px;  /* Figma frame width */
+  --content: 1121.897px;
+  --gutter:  100px;
+}

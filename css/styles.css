@@ -1,0 +1,730 @@
+/* =============================================================
+   Portfolio — Landing + Home as one continuous page
+   ============================================================= */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--slate);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+
+/* -------------------------------------------------------------
+   Shared primitives (1:1 with the Figma component set)
+   ------------------------------------------------------------- */
+
+/* Button — Yellow fill / Coffee border / 8px radius / hard lavender shadow */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13.5px 33.5px;
+  background: var(--yellow);
+  border: var(--bw-button) solid var(--coffee);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  letter-spacing: var(--tracking-ui);
+  color: var(--brown);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+/* Hover / Click states from the Buttons component set */
+.btn:hover  { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--lavender); }
+.btn:active { transform: translate(4px, 4px);  box-shadow: 0 0 0 var(--lavender); }
+
+/* Card — White surface / sharp corners / hard lavender shadow / Ovo caption */
+.card {
+  margin: 0; /* figure carries a UA margin that would shrink the card below its designed width */
+  width: 360px;
+  height: 330px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  background: var(--white);
+  border-radius: var(--radius-sharp);
+  box-shadow: var(--shadow-hard);
+  transform: rotate(-4deg);
+}
+.card__media {
+  width: 345px;
+  height: 255px;
+  overflow: hidden;
+}
+/* Real image: drop `placeholder` from the element and restore the Figma crop —
+   background: url("../assets/img/portrait.png") no-repeat center / 461.858px 345.947px; */
+.card__caption {
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  letter-spacing: var(--tracking-ui);
+  color: var(--brown);
+  text-align: center;
+  margin: 0;
+}
+/* Image placeholder — fills any media box at its designed size. Warm hatch in
+   Lavender over Yellow, with the intended subject named in an Ovo chip. */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--yellow);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 12px,
+    rgba(172, 146, 193, .22) 12px 24px
+  );
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 12px,
+    color-mix(in srgb, var(--lavender) 22%, transparent) 12px 24px
+  );
+}
+.placeholder::after {
+  content: attr(data-ph);
+  max-width: 78%;
+  padding: 7px 15px;
+  background: var(--cream);
+  border: var(--bw-button) solid var(--coffee);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: var(--tracking-ui);
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--brown);
+}
+
+/* the rotated card reserves its bounding box so neighbours stay put */
+.card-slot {
+  width: 382.143px;
+  height: 354.308px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* -------------------------------------------------------------
+   Nav — centred brand monogram, uppercase Ovo links, lavender pill
+   ------------------------------------------------------------- */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding-top: 69px;
+  margin-bottom: -136px; /* nav floats over the landing, per the design */
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 42px;
+  height: 67px;
+  padding: 13.6px 33.6px;
+  background: var(--cream);
+  border: var(--bw-nav) solid var(--lavender);
+  border-radius: var(--radius-nav);
+  transition: gap .35s ease, padding .35s ease, border-radius .35s ease;
+}
+.nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  border-radius: var(--radius-nav);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  letter-spacing: var(--tracking-ui);
+  color: var(--brown);
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  transition: background-color .18s ease, max-width .35s ease, opacity .3s ease, padding .35s ease;
+}
+/* Lavender at 28% — kept token-driven, with a literal fallback for old engines */
+.nav__link:hover { background: rgba(172, 146, 193, .28); }
+.nav__link:hover { background: color-mix(in srgb, var(--lavender) 28%, transparent); }
+.nav__link.is-active { background: var(--lavender); padding: 10px 28px; }
+
+/* ---- compact state: nav shrinks down to just the brand icon on scroll ---- */
+.nav-wrap.is-compact .nav {
+  gap: 0;
+  padding: 12px;
+  border-radius: 50%;
+}
+.nav-wrap.is-compact .nav__link {
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-wrap.is-compact .nav__link.is-active { padding: 0; }
+
+.nav__brand { padding: 0 10px; display: flex; transition: padding .35s ease; }
+.nav__brand img { width: 45.825px; height: 43.315px; display: block; }
+.nav-wrap.is-compact .nav__brand {
+  padding: 0;
+  cursor: pointer;
+}
+.nav-wrap.is-compact .nav__brand:hover img { transform: scale(1.06); }
+.nav__brand img { transition: transform .18s ease; }
+
+/* -------------------------------------------------------------
+   Landing
+   ------------------------------------------------------------- */
+.landing {
+  position: relative;
+  padding-top: 208px;
+  padding-bottom: 66px;
+  overflow: hidden;
+}
+.landing__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-display);
+  line-height: 1.15;
+  color: var(--violet);
+  text-align: center;
+}
+
+/* three-photo row: 290 / 351 / 290 with 16px gaps */
+.photo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 44px;
+}
+.photo {
+  flex: none;
+  overflow: hidden;
+  border: 2.417px solid var(--lavender);
+  border-radius: 9.667px;
+  width: 290px;
+  height: 404.792px;
+}
+.photo--tall {
+  width: 351px;
+  height: 459px;
+  border-width: var(--bw-photo);
+  border-radius: var(--radius-photo);
+}
+/* Real images: drop `placeholder` from the element and restore the exact Figma
+   crops (background-size / position in design px) —
+   .photo--team { background: url("../assets/img/team.png")     no-repeat -111px -0.1px / 608px 405px; }
+   .photo--tall { background: url("../assets/img/portrait.png") no-repeat -174px -33px / 699px 524px; }
+   .photo--zoom { background: url("../assets/img/portrait.png") no-repeat -270.4px -90.76px / 845.64px 632.91px; } */
+
+/* Design * Build * Create */
+.tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 33px;
+}
+.tagline span {
+  font-family: var(--font-body);
+  font-size: var(--fs-heading);
+  color: var(--violet);
+  white-space: nowrap;
+}
+.tagline img { width: 30.714px; height: 30.715px; transform: scaleY(-1); }
+
+/* decorative doodles */
+.doodle { position: absolute; pointer-events: none; z-index: 0; }
+.doodle--star {
+  left: -30.5px; top: 1.8px;
+  width: 273.18px; height: 223.435px;
+  transform: rotate(-13.76deg);
+}
+.doodle--butterfly {
+  right: 72.8px; top: 299.9px;
+  width: 200.527px; height: 167.697px;
+  transform: rotate(-24.37deg);
+}
+.landing > *:not(.doodle) { position: relative; z-index: 1; }
+
+/* -------------------------------------------------------------
+   Section headings ("Who Am I?", "Projects")
+   ------------------------------------------------------------- */
+.section-title {
+  margin: 0 0 0 var(--gutter);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-display);
+  line-height: 1.15;
+  color: var(--violet);
+}
+
+/* -------------------------------------------------------------
+   About / Who Am I
+   ------------------------------------------------------------- */
+.about { padding-top: 151px; }
+.about__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 200px;
+  margin-top: 33px;
+}
+.about__copy {
+  width: 538px;
+  flex: none;
+  font-size: var(--fs-body);
+  color: var(--slate);
+  line-height: 1.35;
+}
+.about__copy p { margin: 0; }
+
+/* -------------------------------------------------------------
+   Projects
+   ------------------------------------------------------------- */
+.projects { padding-top: 87px; }
+.projects__list {
+  width: var(--content);
+  max-width: 100%;
+  margin: 33px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+.project {
+  display: flex;
+  align-items: flex-start;
+  gap: 200px;
+}
+.project--wide { gap: 108px; }
+.project__body {
+  width: 538px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.project--wide .project__body { width: auto; flex: 1 1 0; min-width: 0; }
+.project__text {
+  display: flex;
+  flex-direction: column;
+  gap: 27px;
+  color: var(--slate);
+}
+.project__title { margin: 0; font-size: var(--fs-heading); font-weight: 400; line-height: 1.15; }
+.project__desc  { margin: 0; font-size: var(--fs-body); line-height: 1.35; }
+
+/* -------------------------------------------------------------
+   Footer — scalloped lavender field
+   ------------------------------------------------------------- */
+.footer {
+  position: relative;
+  margin-top: 9px;
+  padding-top: 193px;
+  /* wave on top, solid lavender behind it so the field reaches the page bottom */
+  background:
+    url("../assets/icons/footer-wave.svg") no-repeat center bottom / 100% calc(100% - 193px),
+    linear-gradient(var(--lavender), var(--lavender)) no-repeat center bottom / 100% calc(100% - 300px);
+}
+.footer__inner {
+  position: relative;
+  width: 1451px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 92px 73px 27px;
+  min-height: 450px;
+}
+.footer__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-display-sm);
+  line-height: 1.15;
+  color: var(--violet);
+}
+.footer__socials {
+  display: flex;
+  align-items: center;
+  gap: 50.896px;
+  margin-top: 45px;
+}
+/* Footer icon chip */
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 69.403px;
+  padding: 20.468px 26.468px;
+  background: var(--yellow);
+  border: var(--bw-chip) solid var(--coffee);
+  border-radius: var(--radius-chip);
+  box-shadow: var(--shadow-hard);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.chip:hover  { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--lavender); }
+.chip:active { transform: translate(4px, 4px);  box-shadow: 0 0 0 var(--lavender); }
+.chip img { width: 25px; height: 25px; }
+
+.footer__meta {
+  margin: 26px 0 0;
+  font-size: var(--fs-meta);
+  letter-spacing: 1.6235px;
+  text-transform: uppercase;
+  color: var(--violet);
+}
+.footer__brand {
+  position: absolute;
+  right: 108px;
+  top: 143px; /* = 336px from the footer top, minus the 193px wave offset */
+  width: 230px;
+  height: 217px;
+}
+
+/* -------------------------------------------------------------
+   Responsive — the design is authored at 1512px; below that the
+   fixed-size photo/card clusters scale rather than reflow.
+   ------------------------------------------------------------- */
+@media (max-width: 1400px) {
+  :root { --gutter: 56px; }
+  .about__row    { gap: 110px; }
+  .project       { gap: 110px; }
+  .project--wide { gap: 72px; }
+  .footer__brand { right: 56px; width: 180px; height: 170px; }
+}
+
+@media (max-width: 1180px) {
+  :root { --fs-display: 84px; --fs-display-sm: 74px; --fs-heading: 40px; --fs-body: 24px; }
+  .projects__list { width: 100%; padding: 0 40px; }
+  .about__copy, .project__body { width: 440px; }
+  .about__row    { gap: 64px; }
+  .project       { gap: 64px; }
+  .project--wide { gap: 56px; }
+  .doodle--butterfly { right: 12px; }
+}
+
+@media (max-width: 900px) {
+  :root { --fs-display: 62px; --fs-display-sm: 54px; --fs-heading: 32px; --fs-body: 20px; --gutter: 28px; }
+  .nav-wrap { padding-top: 32px; margin-bottom: -99px; top: 12px; }
+  .nav { gap: 10px; padding: 10px 14px; height: auto; flex-wrap: wrap; }
+  .nav__link { padding: 8px 12px; font-size: 13px; }
+  .nav__link.is-active { padding: 8px 12px; }
+
+  .landing { padding-top: 150px; }
+  .photo-row { transform: scale(.62); transform-origin: top center; height: 300px; margin-top: 16px; }
+  .tagline { flex-wrap: wrap; gap: 16px; margin-top: 0; }
+
+  .about__row { flex-direction: column; gap: 24px; margin-top: 16px; }
+  .project, .project--wide { flex-direction: column; gap: 32px; align-items: center; }
+  .project--reverse { flex-direction: column-reverse; }
+  .about__copy, .project__body { width: 100%; max-width: 520px; }
+  .projects__list { padding: 0 28px; }
+
+  .card-slot { transform: scale(.82); }
+  .footer__inner { padding: 48px 28px 24px; min-height: 0; }
+  .footer { padding-top: 120px; background-size: 100% calc(100% - 120px), 100% calc(100% - 200px); }
+  .footer__brand { position: static; transform: none; width: 130px; height: 123px; margin: 32px 0 0 auto; }
+  .footer__socials { margin-top: 40px; gap: 24px; }
+  .doodle--star { width: 170px; height: 139px; left: -24px; }
+  .doodle--butterfly { width: 120px; height: 100px; top: 210px; }
+}
+
+/* Below ~640px the three-photo cluster can no longer scale down without the
+   outer frames being clipped, so the landing falls back to the hero photo. */
+@media (max-width: 640px) {
+  :root { --fs-display: 48px; --fs-display-sm: 44px; --fs-heading: 26px; --fs-body: 18px; }
+  .landing { padding-top: 132px; }
+  .photo-row {
+    transform: none;
+    height: auto;
+    gap: 0;
+    margin-top: 28px;
+    padding: 0 12px;
+  }
+  .photo--team, .photo--zoom { display: none; }
+  .tagline { margin-top: 28px; gap: 12px; }
+  .tagline img { width: 22px; height: 22px; }
+  .card-slot { transform: scale(.68); }
+  .footer__title { word-break: break-word; }
+}
+
+/* =============================================================
+   PROJECTS PAGE  (Figma node 10:41)
+   Reuses .card / .card-slot / .btn / .placeholder / .footer / .nav.
+   Differences from the home page, straight out of the design:
+     - section headings align to the 1121.897 content column
+       (on the home page they hang out to the left)
+     - project rows are vertically centred, gap 60 (home: top-aligned, 72)
+     - project copy is Violet here, Slate on the home page
+   ============================================================= */
+
+.projects-page .page-section { position: relative; }
+
+.projects-page .section-title {
+  width: var(--content);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.projects-page .projects__list {
+  margin: 0 auto;
+  gap: 60px;
+}
+.projects-page .project { align-items: center; }
+.projects-page .project__text { color: var(--violet); }
+
+/* section rhythm — page-absolute targets from the Figma frame */
+.projects-page #projects  { padding-top: 163px; }
+.projects-page #projects  .projects__list { margin-top: 85px; }
+/* 108, not the design's nominal 161: the "PaisaOnClick Investor-Facing Landing
+   Page" title wraps to two lines, making that row ~54px taller than the card
+   slot. Absorbing it here keeps every section heading on its Figma y. */
+.projects-page #creatives { padding-top: 108px; }
+.projects-page #archive   { padding-top: 131px; }
+.projects-page #archive   .projects__list { margin-top: 62px; }
+.projects-page .footer    { margin-top: 10px; }
+
+/* -------------------------------------------------------------
+   Creatives — scattered collage. Each item is the rotated card's
+   bounding box, positioned exactly where the design places it.
+   ------------------------------------------------------------- */
+.collage {
+  position: relative;
+  width: var(--frame);
+  height: 714px;
+  margin: 10px auto 0;
+}
+.collage__item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.collage__item .card { transform: rotate(var(--tilt)); }
+
+.collage__item--1 { --tilt:  7.2deg; left: 142px;    top:   0px;    width: 398.538px; height: 372.537px; }
+.collage__item--2 { --tilt: -8.1deg; left: 471px;    top:   0px;    width: 402.853px; height: 377.372px; }
+.collage__item--3 { --tilt: 12.5deg; left: 772.65px; top:  10.14px; width: 422.841px; height: 400.038px; }
+.collage__item--4 { --tilt:-13.3deg; left: 159px;    top: 310px;    width: 426.235px; height: 403.937px; }
+.collage__item--5 { --tilt:  4.9deg; left: 480.03px; top: 274.91px; width: 386.945px; height: 359.625px; }
+.collage__item--6 { --tilt: -2.4deg; left: 814px;    top: 326px;    width: 373.726px; height: 345.03px; }
+
+/* Below the 1512px design frame the scatter can't hold its absolute
+   coordinates, so it reflows into a centred wrap that keeps the tilts. */
+@media (max-width: 1511px) {
+  .collage {
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 24px 16px;
+    padding: 0 24px;
+  }
+  .collage__item {
+    position: static;
+    width: 382.143px;
+    height: 354.308px;
+  }
+  .collage__item .card { transform: rotate(var(--tilt)); }
+}
+
+@media (max-width: 1180px) {
+  .projects-page #projects  { padding-top: 130px; }
+  .projects-page #creatives { padding-top: 110px; }
+  .projects-page #archive   { padding-top: 100px; }
+  .projects-page #projects .projects__list,
+  .projects-page #archive  .projects__list { margin-top: 48px; }
+  .projects-page .section-title { padding: 0 40px; }
+}
+
+@media (max-width: 900px) {
+  .projects-page .projects__list { gap: 48px; }
+  .projects-page .project { align-items: center; }
+  .projects-page #projects  { padding-top: 104px; }
+  .projects-page #creatives { padding-top: 72px; }
+  .projects-page #archive   { padding-top: 72px; }
+  .projects-page .section-title { padding: 0 28px; }
+  .collage { gap: 16px 12px; padding: 0 16px; }
+  .collage__item { transform: scale(.82); width: 320px; height: 300px; }
+}
+
+@media (max-width: 640px) {
+  .collage__item { transform: scale(.68); width: 268px; height: 250px; }
+}
+
+/* =============================================================
+   ABOUT PAGE  (Figma node 10:452)
+   Adds two components to the set: the Card "Big" variant and the
+   Detail Card used by the Experience / Education lists.
+   ============================================================= */
+
+/* ---- Card, Big variant -------------------------------------------------
+   The design hands back a 530.172 x 483.782 slot; solving that bounding box
+   for a 4deg rotation gives a card of exactly 500 x 450, so the tilt and the
+   natural size are both recovered rather than guessed. Unlike the small card
+   this one shows the whole image — there is no crop window. */
+.card--big {
+  width: 500px;
+  height: 450px;
+  padding: 10.874px;
+  gap: 27.184px;
+  box-shadow: 4.078px 4.078px 0 var(--lavender);
+}
+.card--big .card__media { width: 461.858px; height: 345.947px; }
+.card--big .card__caption {
+  font-size: 21.747px;
+  line-height: 32.621px;
+  letter-spacing: 1.7398px;
+}
+.card-slot--big { width: 530.172px; height: 483.782px; }
+
+/* ---- Detail Card — Yellow surface, Coffee border, two stacked Ovo lines -- */
+.detail-card {
+  width: 727px;
+  max-width: 100%;
+  height: 107px;
+  padding: 13.6px 33.6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  background: var(--yellow);
+  border: var(--bw-nav) solid var(--coffee);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-ui);
+  color: var(--brown);
+  letter-spacing: var(--tracking-ui);
+}
+.detail-card__title { margin: 0; font-size: 35px; line-height: 1.2; }
+.detail-card__sub   { margin: 0; font-size: 25px; line-height: 1.2; }
+
+/* ---- Page layout ------------------------------------------------------- */
+.about-frame {
+  width: var(--frame);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+/* "Meet Devika" sits at x=202; "Experience" / "Education" at x=109 — the
+   design indents them differently, so they are not forced into one column. */
+.about-page .about__title { margin-left: 182px; }
+
+.about-page #meet { padding-top: 245px; }
+
+.about-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 130px;
+  margin-top: 54px;
+}
+.about-hero__copy {
+  width: 498px;
+  flex: none;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  color: var(--violet);
+}
+
+.tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 50px;
+  margin: 74px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-block {
+  width: var(--frame);
+  max-width: 100%;
+  margin: 0 auto;
+  padding-left: 109px;
+  padding-right: 20px;
+}
+.about-page #experience { padding-top: 71px; }
+.about-page #education  { padding-top: 119px; }
+.detail-block .section-title { margin: 0; }
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 29px;
+  width: 727px;
+  max-width: 100%;
+  margin: 45px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-page .footer { margin-top: 159px; }
+
+@media (max-width: 1400px) {
+  .about-page .about__title { margin-left: 56px; }
+  .detail-block { padding-left: 56px; }
+  .about-hero { gap: 72px; }
+}
+
+@media (max-width: 1180px) {
+  .about-page #meet       { padding-top: 180px; }
+  .about-page #experience { padding-top: 64px; }
+  .about-page #education  { padding-top: 88px; }
+  .about-page .about__title { margin-left: 40px; }
+  .detail-block { padding-left: 40px; }
+  .about-hero { gap: 48px; }
+  .about-hero__copy { width: 420px; }
+  .tool-row { gap: 28px; margin-top: 56px; }
+  .about-page .footer { margin-top: 110px; }
+}
+
+@media (max-width: 900px) {
+  .about-page #meet       { padding-top: 132px; }
+  .about-page #experience { padding-top: 56px; }
+  .about-page #education  { padding-top: 64px; }
+  .about-page .about__title { margin-left: 28px; }
+  .detail-block { padding-left: 28px; padding-right: 28px; }
+  .about-hero { flex-direction: column; gap: 24px; margin-top: 24px; }
+  .about-hero__copy { width: 100%; max-width: 520px; padding: 0 28px; }
+  .card-slot--big { transform: scale(.72); }
+  .tool-row { gap: 16px; margin-top: 24px; }
+  .detail-card { height: auto; min-height: 107px; }
+  .detail-card__title { font-size: 26px; }
+  .detail-card__sub   { font-size: 19px; }
+  .about-page .footer { margin-top: 72px; }
+}
+
+@media (max-width: 640px) {
+  .card-slot--big { transform: scale(.58); }
+  .detail-card { padding: 13.6px 20px; }
+  .detail-card__title { font-size: 21px; }
+  .detail-card__sub   { font-size: 16px; }
+}

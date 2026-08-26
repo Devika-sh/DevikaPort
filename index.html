@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Devika — Design, Build, Create</title>
+  <meta name="description" content="Portfolio of Devika — a CS student who loves design and turning ideas into cool things." />
+
+  <link rel="icon" href="assets/icons/brand-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Molle:ital@1&family=Ovo&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ============================= NAV ============================= -->
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav__link is-active" href="#home">HOME</a>
+      <a class="nav__link" href="about.html" data-spy="about">ABOUT</a>
+      <a class="nav__brand" href="#home" aria-label="Devika — home">
+        <img src="assets/icons/brand-icon.svg" alt="" />
+      </a>
+      <a class="nav__link" href="projects.html" data-spy="projects">PROJECTS</a>
+      <a class="nav__link" href="https://rebrand.ly/devikaresume" target="_blank" rel="noopener noreferrer">RESUME</a>
+    </nav>
+  </div>
+
+  <main>
+
+    <!-- =========================== LANDING =========================== -->
+    <section class="landing" id="home">
+      <img class="doodle doodle--star" src="assets/icons/star-doodle.svg" alt="" aria-hidden="true" />
+      <img class="doodle doodle--butterfly" src="assets/icons/butterfly.svg" alt="" aria-hidden="true" />
+
+      <h1 class="landing__title">This is Devika</h1>
+
+      <div class="photo-row">
+        <div class="photo photo--team placeholder" role="img" aria-label="Placeholder: Devika with her team" data-ph="Team photo"></div>
+        <div class="photo photo--tall placeholder" role="img" aria-label="Placeholder: hero portrait" data-ph="Hero portrait"></div>
+        <div class="photo photo--zoom placeholder" role="img" aria-label="Placeholder: portrait close crop" data-ph="Portrait &middot; close crop"></div>
+      </div>
+
+      <p class="tagline">
+        <span>Design</span>
+        <img src="assets/icons/sparkle.svg" alt="" aria-hidden="true" />
+        <span>Build</span>
+        <img src="assets/icons/sparkle.svg" alt="" aria-hidden="true" />
+        <span>Create</span>
+      </p>
+    </section>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section class="about" id="about">
+      <h2 class="section-title">Who Am I?</h2>
+
+      <div class="about__row">
+        <div class="card-slot">
+          <figure class="card">
+            <div class="card__media placeholder" role="img" aria-label="Placeholder: portrait of Devika" data-ph="Portrait"></div>
+            <figcaption class="card__caption">Devika aka DeWika</figcaption>
+          </figure>
+        </div>
+
+        <div class="about__copy">
+          <p>Hey, I&rsquo;m Devika 👋</p>
+          <p>A CS student who loves design and turning ideas into cool things. Basically, I&rsquo;m always creating, experimenting, and learning something new.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== PROJECTS =========================== -->
+    <section class="projects" id="projects">
+      <h2 class="section-title">Projects</h2>
+
+      <div class="projects__list">
+
+        <article class="project project--wide">
+          <div class="card-slot">
+            <figure class="card">
+              <div class="card__media placeholder" role="img" aria-label="Placeholder: PaisaOnClick app UI" data-ph="PaisaOnClick app UI"></div>
+              <figcaption class="card__caption">Devika aka DeWika</figcaption>
+            </figure>
+          </div>
+          <div class="project__body">
+            <div class="project__text">
+              <h3 class="project__title">PaisaOnClick App UI</h3>
+              <p class="project__desc">An end-to-end mobile app UI and prototype that turns complex digital lending into a clean, intuitive, and seamless user experience.</p>
+            </div>
+            <a class="btn" href="projects.html">LEARN MORE</a>
+          </div>
+        </article>
+
+        <article class="project project--reverse">
+          <div class="project__body">
+            <div class="project__text">
+              <h3 class="project__title">Designer</h3>
+              <p class="project__desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud</p>
+            </div>
+            <a class="btn" href="projects.html">LEARN MORE</a>
+          </div>
+          <div class="card-slot">
+            <figure class="card">
+              <div class="card__media placeholder" role="img" aria-label="Placeholder: Designer project" data-ph="Project shot"></div>
+              <figcaption class="card__caption">Devika aka DeWika</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="card-slot">
+            <figure class="card">
+              <div class="card__media placeholder" role="img" aria-label="Placeholder: PaisaOnClick investor landing page" data-ph="Investor landing page"></div>
+              <figcaption class="card__caption">Devika aka DeWika</figcaption>
+            </figure>
+          </div>
+          <div class="project__body">
+            <div class="project__text">
+              <h3 class="project__title">PaisaOnClick Investor-Facing Landing Page</h3>
+              <p class="project__desc">A high-converting web landing page designed to highlight core platform metrics, AI features, and value propositions to attract potential investors.</p>
+            </div>
+            <a class="btn" href="projects.html">LEARN MORE</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="footer" id="connect">
+    <div class="footer__inner">
+      <h2 class="footer__title">Let&rsquo;s Connect</h2>
+
+      <div class="footer__socials">
+        <a class="chip" href="#" aria-label="Instagram">
+          <img src="assets/icons/instagram.svg" alt="" />
+        </a>
+        <a class="chip" href="#" aria-label="LinkedIn">
+          <img src="assets/icons/linkedin.svg" alt="" />
+        </a>
+        <a class="chip" href="#" aria-label="Behance">
+          <img src="assets/icons/behance.svg" alt="" />
+        </a>
+      </div>
+
+      <p class="footer__meta">&copy; 2026 &middot; All rights reserved</p>
+
+      <img class="footer__brand" src="assets/icons/brand-icon.svg" alt="Devika monogram" />
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
